@@ -38,3 +38,24 @@ In Claude Code: "run design UAT for TICKET-123" (the `design-uat` agent picks it
 
 Layout: `agents/design-uat.md` (agent), `skills/design-uat/` (workflow `SKILL.md`,
 `bin/` helpers, `references/` learnings, comment template, Figma style reader).
+
+## v2: Design Hopper
+
+`agents/design-hopper.md` + `skills/design-hopper/` run the same design checks inside a **booked** Bunnyshell env,
+using the product team's Bunny Hopper agent in place (never copied into this repo):
+
+| From Bunny Hopper | Why |
+|---|---|
+| Env booking board (check, claim, verify, renew, release) | No change to an env someone else is testing in |
+| Run folder and `STATE.md` | A run can stop and resume |
+| One-OK consent list | One approval per run instead of one per action |
+| Health checks, emulator tool (masked screenshots, recordings, network faults, tap-unique) | Proof and more states |
+| Output scan with phone masking | Nothing private leaves the run |
+| Teardown | Branches back to QA, booking freed |
+
+Design Hopper adds what Bunny Hopper lacks: Figma comparison with exact values, Hindi and English copy, design
+system checks, a second-look check of every gap, and one Linear comment with side-by-side images.
+
+Set up: clone Bunny Hopper's repo read-only (needs access), set `UAT_BUNNY_HOPPER`, `UAT_BUNNY_ENV_NAME` and
+`UAT_PM_NAME` in `~/.design-uat/config.env`, run `./install.sh`. Booking needs Contributor access to the board.
+Use: "design hopper TICKET-123".
