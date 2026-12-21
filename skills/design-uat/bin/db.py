@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Guarded DB access for design UAT on the test env.
 
-  db.py query <database> "<select ...>"   read-only (runs in a READ ONLY transaction)
+  db.py query <database> "<select ...>"   read-only (READ ONLY transaction). Tables are usually
+                                         <schema>.<table> with schema = database name.
   db.py login-reset                      deletes device-login rows for TEST numbers on devices our own test numbers used
   db.py login-status                     shows login rows on devices our test numbers used (numbers masked)
 

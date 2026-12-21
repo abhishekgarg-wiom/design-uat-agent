@@ -44,6 +44,22 @@ Read `references/learnings.md` before step 3. When anything blocks you, follow
 
 ## 3. Prepare the env and device
 
+IDs: `$UAT_BUNNY_ENV_ID` is the BunnyShell environment id (for MCP calls);
+`$UAT_BUNNY_ID` is the host suffix typed into the app (`<service>-<suffix>.bunnyenv.com`).
+
+**The design env is shared.** Others deploy to it too, and saving the env config can put
+services back to their default branch. Before and after any deploy:
+`get_deploy_status` + `get_environment_definition` to record each service's branch; after
+deploying, re-check a few minutes later that your branch is still there. If someone else's
+pipeline changed it, don't redeploy over them; tell the user who/what (pipeline id,
+service, branch) and wait.
+
+Bunny envs run the `qa` Spring profile, which imports shared QA's Parameter Store config.
+A component env var may be overridden by that. After setting a feature switch, confirm
+it took effect through the API response, not just the variable list.
+
+Never paste `list_variables` output: it can contain env-level passwords in plain text.
+
 Everything runs on the BunnyShell design env (`$UAT_BUNNY_ID`): app env gate, logins,
 DB, offer admin API and any test runner. `env.sh` refuses to run if the DB or offer URL
 points anywhere else. Never use the app's default QA URLs or the shared QA DB.
@@ -61,9 +77,20 @@ points anywhere else. Never use the app's default QA URLs or the shared QA DB.
   this emulator's device id). Use a fresh test number if needed (`bin/newnum.sh`).
 - Offer states: `bin/offer.sh list|hide <id>|show <id>` (admin API). Always restore
   what you changed before finishing.
-- Other test data (a booking, a partner, a connection) only when the ticket needs it:
-  use the CSP API test runner at `$UAT_QA_RUNNER_URL`, pointed at the design env, (session token from the Keychain
-  entry `$UAT_QA_RUNNER_KEYCHAIN_SERVICE`). Tell the user what you created.
+- Other test data (a booking, a partner, a connection) only when the ticket needs it.
+  Prefer the app itself or the service's API on the design env. The CSP API test runner
+  (`$UAT_QA_RUNNER_URL`) signs in with `POST /api/session {"token": <Keychain
+  $UAT_QA_RUNNER_KEYCHAIN_SERVICE>}` and then the `X-Session` header. As configured it
+  can't target Bunny envs (`configured:false`), so don't use it unless it shows the
+  design env as its target; never let it hit shared QA. Tell the user what you created.
+
+## 3b. Check the contract before testing (backend + app)
+
+Before running ACs, read how the app decides to show the new UI (flags, `allowed_actions`,
+state fields) and confirm the backend actually sends them (code on the branch, then one
+API call on the env). If the backend never sends what the app needs, the new screens
+can't appear: report that as the first finding (customer/partner-visible effect: "the new
+flow never shows on a real ticket") instead of marking every AC failed.
 
 ## 4. Test, Hindi and English
 
@@ -75,7 +102,8 @@ For each checklist item, in **both languages**:
   (`bin/reduced-motion.sh on|off`). Old shared motion code isn't a new issue.
 - Gating: the flow appears only for the right users; others see today's screens.
 - `bin/ui.sh` prints every on-screen text with tap coordinates; `bin/tap.sh 'text'`
-  taps it; `bin/shot.sh <name>` saves a screenshot to the run folder.
+  taps it; `bin/shot.sh <ticket> <name>` saves a screenshot to `$UAT_RUNS/<ticket>/`.
+  If `ui.sh` says UI DUMP FAILED, take a screenshot and read it instead.
 
 ## 5. Compare against Figma (exact values)
 

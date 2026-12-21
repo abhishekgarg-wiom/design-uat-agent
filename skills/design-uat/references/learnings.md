@@ -53,3 +53,22 @@ From GROW-371, 372, 373 (copy fixes) and GROW-444 (J7N booking flow), Dec 2026.
 - Self-contained: no cross-references to other tickets or PRs, no Maestro points.
 - Draft first, ask, then post. Ask again if the target changes.
 - If the developer says something is intentional, drop it.
+
+## From GROW-350 (partner app, first agent run, 21 Dec 2026)
+
+- A mock APK pass proves the screens, not the flow. On the real backend the app may fall
+  back to the old flow if the backend doesn't send the gating fields. Check the contract
+  first (SKILL 3b).
+- The design env is shared: another team's deploy (a different service) saved the env
+  config and put our services back to `qa` within 10 minutes. Record branches before and
+  re-check after deploying.
+- Feature switches set as component env vars may be overridden by the `qa` profile's
+  Parameter Store import. Verify through the API.
+- Emulator DNS can die; boot with `-dns-server 8.8.8.8,1.1.1.1`.
+- Linear APK links expire in ~5 minutes; refetch the comment right before downloading.
+- A Claude design canvas may not open via `read_artifact`; its source files can be
+  downloaded and rendered locally. Label those images "Design canvas", not "Figma".
+- Tables in the design env live in a database named after the service, under a schema
+  of the same name: query `<schema>.<table>`.
+- Only treat a booking as ours if its number is in `$UAT_PHONES_DIR`; otherwise make a
+  new one.

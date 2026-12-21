@@ -1,5 +1,6 @@
 #!/bin/bash
-# install.sh <apk-url> : downloads into its own empty dir, installs on $UAT_SERIAL
+# install.sh <apk-url|apk-file> : installs on $UAT_SERIAL. Downloads go into their own empty dir.
+# Linear upload links expire after ~5 min: call list_comments again right before installing.
 . "$(dirname "$0")/env.sh"
-D=$(mktemp -d "$UAT_RUNS/apk.XXXX"); curl -fsSL -o "$D/app.apk" "$1" || exit 1
-adb install -r -d "$D/app.apk" | tail -1
+if [ -f "$1" ]; then F="$1"; else D=$(mktemp -d "$UAT_RUNS/apk.XXXX"); F="$D/app.apk"; curl -fsSL -o "$F" "$1" || { echo "download failed (expired Linear link? refetch it)"; exit 1; }; fi
+adb install -r -d "$F" | tail -1
