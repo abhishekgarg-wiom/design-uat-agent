@@ -72,3 +72,13 @@ From GROW-371, 372, 373 (copy fixes) and GROW-444 (J7N booking flow), Dec 2026.
   of the same name: query `<schema>.<table>`.
 - Only treat a booking as ours if its number is in `$UAT_PHONES_DIR`; otherwise make a
   new one.
+
+## From GROW-444 retest (customer app, 21 Dec 2026)
+
+- A fresh emulator sits in Mountain View: booking shows "not available in your area" and the
+  offer never loads. Before the flow, set GPS to a served spot on the design env:
+  `adb -s $UAT_SERIAL emu geo fix 77.0412 28.4483` (Gurugram, polygon 11 with a LIVE offer).
+  Offers are fetched once per flow, so if location was wrong, clear data and log in again.
+- On a cold emulator, customer-login.sh can type before the env gate is ready (the number ends
+  up in the Bunny id field). Check the field shows the Bunny URLs before going on.
+- English and Hindi Figma frames can disagree on a style; follow Hindi unless design says otherwise.
