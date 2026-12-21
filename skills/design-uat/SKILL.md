@@ -43,6 +43,11 @@ Read `references/learnings.md` before step 3. Use `references/comment-template.m
 
 ## 3. Prepare the env and device
 
+Everything runs on the BunnyShell design env (`$UAT_BUNNY_ID`): app env gate, logins,
+DB, offer admin API and any test runner. `env.sh` refuses to run if the DB or offer URL
+points anywhere else. Never use the app's default QA URLs or the shared QA DB.
+
+
 - BunnyShell MCP: check the design env is running (`list_environments`); start it if
   stopped and wait until healthy. `run_command` may be denied for your role; use
   `bin/db.py` for data instead.
@@ -56,7 +61,7 @@ Read `references/learnings.md` before step 3. Use `references/comment-template.m
 - Offer states: `bin/offer.sh list|hide <id>|show <id>` (admin API). Always restore
   what you changed before finishing.
 - Other test data (a booking, a partner, a connection) only when the ticket needs it:
-  use the CSP API test runner at `$UAT_QA_RUNNER_URL` (session token from the Keychain
+  use the CSP API test runner at `$UAT_QA_RUNNER_URL`, pointed at the design env, (session token from the Keychain
   entry `$UAT_QA_RUNNER_KEYCHAIN_SERVICE`). Tell the user what you created.
 
 ## 4. Test, Hindi and English
