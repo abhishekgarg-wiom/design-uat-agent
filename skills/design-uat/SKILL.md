@@ -9,7 +9,8 @@ Scripts live in `bin/` next to this file (`$UAT_HOME/bin`). Config comes from
 `~/.design-uat/config.env` (never committed). Run `source "$UAT_HOME/bin/env.sh"` first in
 every shell call; it exports `UAT_*` variables and `ANDROID_SERIAL`.
 
-Read `references/learnings.md` before step 3. Use `references/comment-template.md` in step 8.
+Read `references/learnings.md` before step 3. When anything blocks you, follow
+`references/unblock.md` before asking anyone. Use `references/comment-template.md` in step 8.
 
 ## 1. Read the ticket (scope)
 
