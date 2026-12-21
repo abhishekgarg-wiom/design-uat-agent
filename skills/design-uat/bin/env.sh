@@ -9,5 +9,5 @@ mkdir -p "$UAT_RUNS"
 mask(){ sed -E 's/[0-9]{10}/<num>/g'; }
 # Guard: everything must point at the BunnyShell design env.
 for v in UAT_DB_HOST UAT_OFFER_ADMIN_URL; do
-  case "${!v}" in *"$UAT_BUNNY_ID"*) ;; *) echo "REFUSED: $v is not on the Bunny design env ($UAT_BUNNY_ID)"; return 1 2>/dev/null || exit 1;; esac
+  eval "val=\"\$$v\""; case "$val" in *"$UAT_BUNNY_ID"*) ;; *) echo "REFUSED: $v is not on the Bunny design env ($UAT_BUNNY_ID)"; return 1 2>/dev/null || exit 1;; esac
 done
