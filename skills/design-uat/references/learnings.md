@@ -1,0 +1,55 @@
+# Learnings from past design UATs
+
+From GROW-371, 372, 373 (copy fixes) and GROW-444 (J7N booking flow), Dec 2026.
+
+## Scope
+
+- "Test only the changes" still means the **whole ticket**: read the ticket, child
+  tickets and every comment, then test Hindi **and** English, not just the latest comment.
+- Design UAT is visual only. A Remote Config, analytics or backend concern does not
+  belong in the UAT comment, even if real (a posted one was deleted by the designer).
+- When something blocks testing, first check whether you can unblock it yourself with
+  the design team's BunnyShell env (login limits, offers, test numbers) before asking
+  the developer.
+- When you do need the developer, ask about the **concern** (what you can't verify and
+  why), not for an action.
+
+## Sources of truth
+
+- The latest design copy comment overrides Design.md for the rows it lists. Rows it
+  doesn't list keep the existing text, so "app matches Design.md but not Figma" is a
+  copy update for the comment, not a dev bug.
+- Developers may build from Design.md, not Figma. Style gaps vs Figma are expected; read
+  exact values from Figma before reporting.
+- PRD versions move to child tickets; use the latest.
+
+## Test setup
+
+- QA env hits "Login limit reached" (3 numbers per device). Use the design Bunny env and
+  reset login limits for test numbers there.
+- Force a flow with the deeplink in config (`UAT_FLOW_DEEPLINK`), e.g. a booking arm.
+  Family arms may expand by customer type (new vs returning); test both.
+- Tap the "Bunny id" label to focus the env field; fixed coordinates drift.
+- After env start, the gateway can return 525 / login timeouts for a few minutes. Retry.
+- No ffmpeg: capture rapid on-device screencaps to check motion.
+- Restore everything you change (offer visibility, animator scale, font scale).
+
+## Comparing
+
+- Check: copy (hi/en), size, weight, colour, icons in the top bar (e.g. support icon),
+  row order, chips, dividers, banners, sheets, states (no offer), bigger text, motion,
+  reduced motion.
+- Compare similar screens across flows (e.g. a new flow's cost screen vs the old flow's)
+  to spot missing elements like a top-bar icon.
+- Data values (prices, offer days, competitor numbers) are not design gaps.
+- Dashed dividers were preferred by the designer over Figma's solid; ask before raising
+  a divider style.
+- A shadow present in code may look faint on the emulator; check code before raising.
+
+## Reporting
+
+- One comment with all issues and side-by-side screenshots (Figma left, app right).
+- Post it as a new top-level comment so older ones can be deleted later.
+- Self-contained: no cross-references to other tickets or PRs, no Maestro points.
+- Draft first, ask, then post. Ask again if the target changes.
+- If the developer says something is intentional, drop it.

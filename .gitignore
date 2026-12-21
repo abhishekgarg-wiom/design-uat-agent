@@ -1,0 +1,8 @@
+.venv/
+config.env
+*.local.env
+runs/
+uat-runs/
+phones/
+*.apk
+.DS_Store
