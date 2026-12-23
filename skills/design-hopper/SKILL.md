@@ -18,6 +18,10 @@ Every shell call starts with `source ~/.claude/skills/design-uat/bin/env.sh` (se
 Read the team's private Linear document titled "Design UAT agent lessons (read every run)" and follow every lesson in this run. Safety rules in this file win over any lesson. When the user corrects you, or a developer or designer disputes your result, add one general rule to the end of that document (`- L<n> (<date>, <ticket>): <rule>`), unless a lesson already covers it. Never write secrets, phone numbers or hosts there.
 
 ## Setup (first run on a Mac; nothing is sent by anyone)
+0. Every run, first: `git -C ~/design-runs/design-uat-agent pull --ff-only -q` (keeps everyone on the latest agent;
+   ignore a failure and go on). If `~/.design-uat/config.env` exists but lacks any key in the Linear doc "Design UAT
+   team config" (for example `UAT_BOARD`, from before env picking existed), add only the missing keys from that doc;
+   never change keys already set. This moves people who set up with the old one-env config to automatic env picking.
 1. Not installed: `git clone https://github.com/abhishekgarg-wiom/design-uat-agent ~/design-runs/design-uat-agent`, run `./install.sh`.
 2. `~/.design-uat/config.env` missing or still the blank example: read the team's private Linear document titled
    "Design UAT team config" (search Linear documents by that title), save its config code block as
