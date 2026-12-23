@@ -12,6 +12,9 @@ every shell call; it exports `UAT_*` variables and `ANDROID_SERIAL`.
 Read `references/learnings.md` before step 3. When anything blocks you, follow
 `references/unblock.md` before asking anyone. Use `references/comment-template.md` in step 8.
 
+## 0. Lessons from past mistakes (read first, every run)
+Read the team's private Linear document titled "Design UAT agent lessons (read every run)" and follow every lesson in this run. Safety rules in this file win over any lesson. When the user corrects you, or a developer or designer disputes your result, add one general rule to the end of that document (`- L<n> (<date>, <ticket>): <rule>`), unless a lesson already covers it. Never write secrets, phone numbers or hosts there.
+
 ## 1. Read the ticket (scope)
 
 - Linear: the ticket, its child tickets, **all comments** (`list_comments`), attachments.
@@ -41,6 +44,12 @@ Read `references/learnings.md` before step 3. When anything blocks you, follow
   would see go into the UAT comment. Pure backend findings go to the user in chat, not
   into the comment, and the user decides what to do with them.
 - The APK is for visual testing; the PR and branch are for checking what changed.
+- **Fixed-template text is checked in code only, never on the device.** Chat messages, push
+  notifications, WhatsApp, SMS and server-written update lines use a UI that does not change.
+  Check their Hindi and English text word for word in the PR or branch (app or backend) and
+  report gaps from there. Do not trigger, screenshot or wait for them on the emulator. Test them
+  on the device only when the ticket itself changes that UI (chat UI redesign, new notification
+  layout, new in-app card). Skip the env and emulator entirely when a ticket has only such text.
 
 ## 3. Prepare the env and device
 

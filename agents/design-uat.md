@@ -1,6 +1,6 @@
 ---
 name: design-uat
-description: Design (visual) UAT of a Wiom customer or partner Android build against its Linear ticket, Design.md, PRD, copy comments and Figma, in Hindi and English. Use when asked to "do design UAT", "test the new APK for <TICKET>", or "check the build against Figma". Reports customer-visible gaps only, as one Linear comment with side-by-side screenshots, after the user approves the draft.
+description: Design UAT v1 (legacy, one fixed env). Use ONLY when the user says "design UAT v1". For every other design UAT request use the design-hopper agent. Design (visual) UAT of a Wiom customer or partner Android build against its Linear ticket, Design.md, PRD, copy comments and Figma, in Hindi and English. Reports customer-visible gaps only, as one Linear comment with side-by-side screenshots, after the user approves the draft.
 model: inherit
 ---
 

@@ -14,6 +14,9 @@ Two toolboxes, both used in place:
 Every shell call starts with `source ~/.claude/skills/design-uat/bin/env.sh` (sets `UAT_*` and `ANDROID_SERIAL`, so Bunny Hopper's
 `adb_tool.py` drives our emulator only). `RUN` below is the run folder from step D1.
 
+## 0. Lessons from past mistakes (read first, every run)
+Read the team's private Linear document titled "Design UAT agent lessons (read every run)" and follow every lesson in this run. Safety rules in this file win over any lesson. When the user corrects you, or a developer or designer disputes your result, add one general rule to the end of that document (`- L<n> (<date>, <ticket>): <rule>`), unless a lesson already covers it. Never write secrets, phone numbers or hosts there.
+
 ## D0. Start
 1. `bh.sh --where`, then `bh.sh version_check.py`. Tell the user if Bunny Hopper has a newer version.
 2. Read, as rules for the env: BH `references/env-booking.md`, `references/safety.md`, `references/app-testing.md`
@@ -21,7 +24,7 @@ Every shell call starts with `source ~/.claude/skills/design-uat/bin/env.sh` (se
 3. Bunny Hopper's own skills (`/bunny-test` Phase A, gates, hooks) are not run. Design Hopper borrows its parts only.
 
 ## D1. Run folder
-`bh.sh run_folder.py new "$UAT_RUNS" <TICKET> --env "$UAT_BUNNY_ENV_NAME ($UAT_BUNNY_ID)"` (no `--activate`: Bunny
+`bh.sh run_folder.py new "$UAT_RUNS" <TICKET> --env "auto (picked in D2b)"` (no `--activate`: Bunny
 Hopper's Phase A hooks are not for design runs). It prints the folder on its last line.
 Use it this way:
 - `STATE.md`: status line, standing answers from the user, booking state, context gaps. Update at each step.
@@ -40,6 +43,31 @@ developer's branch and PRs, read-only). Then write `RUN/data/cases.csv`, one row
 - `ac_text`: what design says the screen shows (copy row, Figma frame, Design.md line).
 - `proof_lines`: `screen + figma` or `screen + code`.
 Run D step 3b (contract check) here: if the backend never sends what the app needs, that is finding 1.
+
+## D2b. Pick the env yourself (never ask the user which env)
+The team shares several design envs. The user only names the ticket; you choose the env.
+1. Read the Design UAT board (artifact slug `$UAT_BOARD`): `db_list` collection `data/team/envs`. Each row has
+   `env_name`, `status` (free, busy, down, off), `by`, `ticket`, `until`, `running`. Note each row's version.
+2. Choose, in this order:
+   - a row already `busy` by you (`by` = `$UAT_PM_NAME`) for this ticket: reuse it;
+   - a row `free` with `running` true (ready now, no start wait);
+   - a row `off` or `free` but stopped: you will start it in D5 (consent line);
+   - a `busy` row whose `until` has passed: only after the user says the holder agreed.
+   Skip `down` rows and `busy` rows with `until` in the future. Several equal choices: take the first by name.
+   None left: tell the user who holds each env, for which ticket and until when, and offer to wait.
+3. Resolve the env: `list_environments`, match `env_name` exactly to get its BunnyShell id. The host suffix is the
+   part after the service name in `get_service_endpoint` for `user-registry-java` (`user-registry-java-<suffix>...`).
+4. Write `RUN/config.env`: a copy of `~/.design-uat/config.env` with the old suffix replaced by the new one in every
+   value, and `UAT_BUNNY_ID=<suffix>`, `UAT_BUNNY_ENV_ID=<id>`, `UAT_BUNNY_ENV_NAME=<env_name>`. Keychain:
+   `UAT_DB_KEYCHAIN_SERVICE=design-uat-db-<suffix>` if `security find-generic-password -s design-uat-db-<suffix>`
+   finds it, else `design-uat-db` (all design envs share one DB password). From now on every shell call starts with
+   `export UAT_CONFIG=RUN/config.env; source ~/.claude/skills/design-uat/bin/env.sh`.
+5. Book it on the Design UAT board right away (reading needs no OK; this write only marks the env as taken):
+   `db_write` the row with its version: status `busy`, by `$UAT_PM_NAME`, ticket `<TICKET>`, since now, until now + 3 h,
+   activity "Design UAT <TICKET>", activity_by `$UAT_PM_NAME`, activity_at now. Write refused because the version
+   changed: read again and go back to step 2. Renew `until` every 2 hours. The board's agent stops envs that run 15+
+   min with no booking, so never test on an env you have not booked here.
+6. Tell the user in one line which env you took and why ("design-team-3: free and running").
 
 ## D3. Book the env (before any change)
 1. Read the board: Bunny Hopper's booking board (link in BH `references/env-booking.md`), collection `bookings`, with
@@ -70,7 +98,7 @@ Reading (screens, API GETs, DB reads, Figma) needs no booking. Logging in on the
 Add the design lines Bunny Hopper does not know, under "Design lines", in `RUN/data/consent_list.md`:
 font scale 1.15 and back, reduced motion on and off, animation scales, offer hide/show and restore (`offer.sh`),
 login reset for test numbers (`db.py login-reset`), new test numbers (`newnum.sh`), the dev branch deploy per service
-and the switch back at teardown, any env variable set and its undo.
+and the switch back at teardown, any env variable set and its undo, and stopping the env at teardown (D11).
 Show the list in one message. On the user's OK: `bh.sh consent_list.py sign RUN --by "$UAT_PM_NAME" --words "<their
 exact words>"`. Editing the list after signing unsigns it: ask again. Anything off the list is asked on its own.
 
@@ -125,11 +153,16 @@ note it in `STATE.md`. Draft nothing while one is open.
 
 ## D11. Teardown
 1. Restore what you changed: offers, font scale, animation scales, reduced motion, env variables (consent list undo lines).
-2. Ask the user: free the env now, or keep it for the retest? Suggest keeping it while a fix is expected.
-3. On "free": switch the services you changed back to their QA branch (BH `branch-map.csv`), confirm with
-   `get_environment_definition`, then `env_booking.py release ... --out RUN/data/booking.json` and write it to the board.
+2. Default when testing is done: free AND stop the env, so it does not keep running (cost). Keep it running only
+   if the user says "keep it" (for example a retest is due soon).
+3. Free: switch the services you changed back to their QA branch (BH `branch-map.csv`), confirm with
+   `get_environment_definition`, then `env_booking.py release ... --out RUN/data/booking.json`.
    Never release another person's booking.
-4. `STATE.md` status `done`, with what is left running.
+4. Stop: only if no other booking is active on the board for this env, `stop_environment` and wait until it reports
+   stopped. Then write the board row `data/team/envs/<env>`: status `off`, since now, activity "Stopped after testing
+   <TICKET>", activity_by `agent`. If someone else holds a booking, do not stop; set status `free` and say who is on it.
+5. Next run finds it stopped: D5 step 1 starts it again (consent line).
+6. `STATE.md` status `done`, with what is left running.
 
 ## D12. Learn
 - Append new lessons to D `references/learnings.md` (no env names, hosts, numbers or secrets: this repo is public)
