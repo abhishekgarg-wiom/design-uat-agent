@@ -105,10 +105,23 @@ exact words>"`. Editing the list after signing unsigns it: ask again. Anything o
 ## D5. Env ready
 1. Env running? `list_environments`; if stopped, start it (consent line) and wait.
 2. `bh.sh health_check.py "$UAT_BUNNY_ID" <services> --out RUN/data/health.csv --deployed-out RUN/data/deployed.csv`.
-3. If the ticket needs the developer's backend branch: switch and deploy (consent line), renew the booking with
+3. Backend setup check (every run, before any device test). Do this before you trust any screen:
+   - List the backend services the ticket touches (its backend PRs' changed `services/<name>` folders).
+   - The right branch: for each backend PR, if it was merged into a feature branch (base is not `qa`/`main`), use
+     that feature branch; if open, use its head branch; if merged into `qa`, use `qa`.
+   - Compare with `get_environment_definition`: each touched service must be on that branch. A service on another
+     ticket's branch is a wrong setup, not an app bug: fix the env first and never report its effects as findings.
+   - Feature flags named in the ticket, PR or developer comments: read the service's own variables, not only the
+     env-level ones. A service-level value overrides the env value (for example OFF on the service, ALL on the env).
+     Set it with `update_component_env_var` (consent line) and redeploy that service.
+   - Shared env: never switch a service off a branch another active ticket still needs (check the board rows and
+     Bunny Hopper bookings). Go back to D2b and pick another free env, and tell the user which env to choose in the
+     app's env screen. Prefer, in D2b, an env whose services already run this ticket's branches.
+   - If a developer wrote on the ticket that they will prepare the env, tell the user before changing it.
+4. If the ticket needs the developer's backend branch: switch and deploy (consent line), renew the booking with
    `--branches`, then follow D step 3's shared-env guard: re-check a few minutes later that your branch is still there.
    Confirm a feature switch through an API response, not the variable list (the `qa` profile can override it).
-4. A blocker: D `references/unblock.md`, inside the booking and the consent list. Log it in `STATE.md`.
+5. A blocker: D `references/unblock.md`, inside the booking and the consent list. Log it in `STATE.md`.
 
 ## D6. Device and app
 D step 3: `emu.sh`, `install.sh <apk>`, `customer-login.sh` / `partner-login.sh`. After each login run
