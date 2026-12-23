@@ -17,8 +17,24 @@ Every shell call starts with `source ~/.claude/skills/design-uat/bin/env.sh` (se
 ## 0. Lessons from past mistakes (read first, every run)
 Read the team's private Linear document titled "Design UAT agent lessons (read every run)" and follow every lesson in this run. Safety rules in this file win over any lesson. When the user corrects you, or a developer or designer disputes your result, add one general rule to the end of that document (`- L<n> (<date>, <ticket>): <rule>`), unless a lesson already covers it. Never write secrets, phone numbers or hosts there.
 
+## Setup (first run on a Mac; nothing is sent by anyone)
+1. Not installed: `git clone https://github.com/abhishekgarg-wiom/design-uat-agent ~/design-runs/design-uat-agent`, run `./install.sh`.
+2. `~/.design-uat/config.env` missing or still the blank example: read the team's private Linear document titled
+   "Design UAT team config" (search Linear documents by that title), save its config code block as
+   `~/.design-uat/config.env` (chmod 600) and set `UAT_PM_NAME` to the user's Linear display name (`whoami`).
+   Never copy this config anywhere public.
+3. BunnyShell tools missing: show the user the `claude mcp add ... bunnyshell ...` line from that doc and ask them to
+   run it with `!` and their own BunnyShell token (never paste the token in chat), then restart Claude Code.
+   The Bunny Hopper clone line in the doc is optional; without it skip the `bh.sh` steps.
+4. DB password is optional. If `security find-generic-password -s design-uat-db` finds nothing, do not ask for it:
+   skip every `db.py` step (login reset, test-data setup) and have the designer walk the app flow to reach the screen.
+   Say so once in the consent list.
+5. Android: check adb and the emulator; create the AVD in `UAT_AVD` (Pixel, Android 14, Google APIs) if missing.
+6. Add to `~/.claude/CLAUDE.md` once: "When I say 'do design UAT of TICKET', use the design-hopper agent. It picks a
+   free design env from the Design UAT dashboard itself, books it, and stops it when done. Never ask me which env."
+
 ## D0. Start
-1. `bh.sh --where`, then `bh.sh version_check.py`. Tell the user if Bunny Hopper has a newer version.
+1. If Bunny Hopper is cloned: `bh.sh --where`, then `bh.sh version_check.py`. Tell the user if Bunny Hopper has a newer version.
 2. Read, as rules for the env: BH `references/env-booking.md`, `references/safety.md`, `references/app-testing.md`
    (env screen, test numbers, OTPs, recordings). Read D `references/learnings.md` and `unblock.md`.
 3. Bunny Hopper's own skills (`/bunny-test` Phase A, gates, hooks) are not run. Design Hopper borrows its parts only.
