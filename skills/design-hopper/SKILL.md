@@ -118,6 +118,11 @@ exact words>"`. Editing the list after signing unsigns it: ask again. Anything o
      Bunny Hopper bookings). Go back to D2b and pick another free env, and tell the user which env to choose in the
      app's env screen. Prefer, in D2b, an env whose services already run this ticket's branches.
    - If a developer wrote on the ticket that they will prepare the env, tell the user before changing it.
+   - Builds first: before deploying a ticket branch, read the latest ticket comments ("can't be deployed",
+     "doesn't compile") and the branch head's CI status (`gh api repos/<org>/<repo>/commits/<branch>/check-runs`).
+     A branch that does not build: do not deploy it and never patch it. Keep that service on its working branch,
+     deploy only the services that build, and mark the cases that need it `BLOCKED` on the developer ("branch does
+     not build yet"). Redeploy once the developer says the fix is in.
 4. If the ticket needs the developer's backend branch: switch and deploy (consent line), renew the booking with
    `--branches`, then follow D step 3's shared-env guard: re-check a few minutes later that your branch is still there.
    Confirm a feature switch through an API response, not the variable list (the `qa` profile can override it).
