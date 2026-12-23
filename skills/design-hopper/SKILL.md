@@ -67,7 +67,7 @@ The team shares several design envs. The user only names the ticket; you choose 
    activity "Design UAT <TICKET>", activity_by `$UAT_PM_NAME`, activity_at now. Write refused because the version
    changed: read again and go back to step 2. Renew `until` every 2 hours. The board's agent stops envs that run 15+
    min with no booking, so never test on an env you have not booked here.
-6. Tell the user in one line which env you took and why ("design-team-3: free and running").
+6. Tell the user in one line which env you took and why ("<env name>: free and running").
 
 ## D3. Book the env (before any change)
 1. Read the board: Bunny Hopper's booking board (link in BH `references/env-booking.md`), collection `bookings`, with
